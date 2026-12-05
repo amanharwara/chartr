@@ -1,4 +1,5 @@
 <script>
+  import { readOnly } from "../readOnly";
   export let outlined = false;
   export let label = "Button";
   export let id = "button";
@@ -7,7 +8,7 @@
   export let onClick = () => {};
   export let extraProps = {};
   export let className = "";
-  export let disabled = false;
+  export let disabled = readOnly;
 </script>
 
 <style lang="scss">
@@ -32,6 +33,7 @@
 
     &[disabled] {
       cursor: not-allowed;
+      opacity: 0.5;
     }
 
     &.iconOnly .label {

@@ -1,4 +1,5 @@
 <script>
+  import { readOnly } from "../../readOnly";
   import { currentChartList, currentChartId } from "../../store";
   import ChartOption from "../../shared/ChartOption.svelte";
   import Select from "svelte-select";
@@ -9,7 +10,7 @@
     { value: "top_10", label: "Top 10" },
   ];
 
-  let tracksStyle = tracksStyleItems.find(
+  $: tracksStyle = tracksStyleItems.find(
     (item) =>
       item.value ===
       $currentChartList[
@@ -17,19 +18,13 @@
       ].spotifyOptions.tracks_style
   );
 
-  $: $currentChartList[
-    $currentChartList.findIndex((chart) => chart.id === $currentChartId)
-  ].spotifyOptions.tracks_style = tracksStyle.value
-    ? tracksStyle.value
-    : tracksStyle;
-
   const timeRangeItems = [
     { value: "short_term", label: "Last 4 Weeks" },
     { value: "medium_term", label: "Last 6 Months" },
     { value: "long_term", label: "All Time" },
   ];
 
-  let timeRange = timeRangeItems.find(
+  $: timeRange = timeRangeItems.find(
     (item) =>
       item.value ===
       $currentChartList[
@@ -37,9 +32,6 @@
       ].spotifyOptions.time_range
   );
 
-  $: $currentChartList[
-    $currentChartList.findIndex((chart) => chart.id === $currentChartId)
-  ].spotifyOptions.time_range = timeRange.value ? timeRange.value : timeRange;
 </script>
 
 <style lang="scss">
@@ -52,6 +44,7 @@
   <div class="tracks_style_select">
     <label for="tracks_style">Style:</label>
     <Select
+      isDisabled={readOnly}
       bind:selectedValue={tracksStyle}
       items={tracksStyleItems}
       inputAttributes={{ id: 'tracks_style' }}
@@ -75,6 +68,7 @@
 <div class="time_range_select">
   <label for="time_range">Time Range:</label>
   <Select
+    isDisabled={readOnly}
     bind:selectedValue={timeRange}
     items={timeRangeItems}
     inputAttributes={{ id: 'time_range' }}

@@ -1,4 +1,5 @@
 <script>
+  import { readOnly } from "../readOnly";
   export let value = false;
   export let id = "toggle";
 </script>
@@ -69,6 +70,6 @@
 </style>
 
 <div class="toggle">
-  <input type="checkbox" {id} bind:checked={value} />
+  <input type="checkbox" {id} disabled={readOnly} bind:checked={value} />
   <div class="toggle-bg" />
 </div>

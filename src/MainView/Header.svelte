@@ -1,7 +1,6 @@
 <script>
   import {
     screenWidth,
-    settingsVisible,
     showBackupRestoreModal,
     currentChartId,
     currentChartList,
@@ -9,7 +8,7 @@
   import Button from "../shared/Button.svelte";
   import DownloadIcon from "../icons/DownloadIcon.svelte";
   import ResetIcon from "../icons/ResetIcon.svelte";
-  import { createEventDispatcher, onMount } from "svelte";
+  import { createEventDispatcher } from "svelte";
   import SettingsIcon from "../icons/SettingsIcon.svelte";
   import SupportIcon from "../icons/SupportIcon.svelte";
   import BugIcon from "../icons/BugIcon.svelte";
@@ -17,16 +16,13 @@
   import ChartrLogoText from "../icons/ChartrLogoText.svelte";
   import RestoreIcon from "../icons/RestoreIcon.svelte";
   import Select from "svelte-select";
-  import defaults from "../defaults";
+  import { readOnly } from "../readOnly";
   import DeleteIcon from "../icons/DeleteIcon.svelte";
   import EditIcon from "../icons/EditIcon.svelte";
-  import CloseIcon from "../icons/CloseIcon.svelte";
 
   let dispatch = createEventDispatcher();
 
   let iconOnly = false;
-
-  let editingCurrentTitle = false;
 
   $: {
     if ($screenWidth < 500) {
@@ -68,78 +64,18 @@
 
   let selectedChart = chartListItems.find(
     (chart) => chart.value === $currentChartId
-  );
+  ) || chartListItems[0];
 
-  $: {
-    $currentChartId = selectedChart.value.toLowerCase().replaceAll(/\W/g, "-");
+  $: if (selectedChart) {
+    $currentChartId = selectedChart.value;
     localStorage.setItem("currentChartId", $currentChartId);
   }
-
-  $: {
-    if (
-      $currentChartList.findIndex(
-        (chart) =>
-          chart.id === selectedChart.value.toLowerCase().replaceAll(/\W/g, "-")
-      ) === -1 &&
-      !editingCurrentTitle
-    ) {
-      let newChart = {
-        id: selectedChart.value.toLowerCase().replaceAll(/\W/g, "-"),
-        name: selectedChart.label,
-      };
-
-      $currentChartList = [
-        ...$currentChartList,
-        {
-          id: newChart.id,
-          name: newChart.name,
-          albumCollageOptions: defaults.albumCollageOptions,
-          lastfmCollageOptions: defaults.albumCollageOptions,
-          albumCollageList: defaults.currentAlbumCollageList,
-          lastfmCollageList: [],
-          tierList: defaults.currentTierList,
-          spotifyOptions: defaults.spotifyOptions,
-          lastFmOptions: defaults.lastFmOptions,
-        },
-      ];
-
-      selectedChart = {
-        value: newChart.id,
-        label: newChart.name,
-      };
-
-      localStorage.setItem(
-        "currentChartList",
-        JSON.stringify($currentChartList)
-      );
-
-      document.querySelector(".center input").blur();
-
-      $currentChartList = JSON.parse(localStorage.getItem("currentChartList"));
-    }
-  }
-
-  $: {
-    localStorage.setItem("currentChartList", JSON.stringify($currentChartList));
-  }
-
-  onMount(() => {
-    if (!localStorage.getItem("currentChartList")) {
-      localStorage.setItem(
-        "currentChartList",
-        JSON.stringify($currentChartList)
-      );
-    }
-    if (!localStorage.getItem("currentChartId")) {
-      localStorage.setItem("currentChartId", $currentChartId);
-    }
-  });
 </script>
 
 <style lang="scss">
   header {
     background: #151c24;
-    grid-row: 1 / 2;
+    grid-row: 2 / 3;
     grid-column: 1 / 4;
 
     display: grid;
@@ -242,102 +178,57 @@
         iconOnly={true}
         outlined={true}
         id="toggle-settings"
-        onClick={() => {
-          settingsVisible.set(!$settingsVisible);
-        }}>
+        label="Settings">
         <SettingsIcon />
       </Button>
       <Button
         iconOnly={true}
         outlined={true}
         id="toggle-support-modal"
-        onClick={() => {
-          dispatch('toggle-modal', true);
-        }}>
+        label="Support">
         <SupportIcon />
       </Button>
       <Button
         iconOnly={true}
         outlined={true}
         id="go-to-issues"
-        label="Report Bug/Issue"
-        onClick={() => window.open('https://github.com/amanharwara/chartr/issues', '_blank', 'noopener,noreferrer')}>
+        label="Report Bug/Issue">
         <BugIcon />
       </Button>
     </div>
   </div>
   <div class="center">
     <div>Current Chart:</div>
-    {#if !editingCurrentTitle}
-      <Select
-        bind:selectedValue={selectedChart}
-        items={chartListItems}
-        isClearable={false}
-        isCreatable={true}
-        showIndicator={true}
-        listAutoWidth={false}
-        listPlacement="bottom"
-        showChevron={true} />
-    {:else}
-      <input
-        type="text"
-        id="current-title"
-        value={selectedChart.label}
-        on:keydown={(e) => {
-          if (e.key === 'Enter') {
-            let id = e.target.value.toLowerCase().replaceAll(/\W/g, '-');
-            let name = e.target.value;
-
-            let prevChartId = $currentChartId;
-
-            selectedChart = { value: id, label: name };
-
-            let currentChart = $currentChartList[$currentChartList.findIndex((chart) => chart.id === prevChartId)];
-            $currentChartList[$currentChartList.findIndex((chart) => chart.id === prevChartId)] = { ...currentChart, id, name };
-
-            editingCurrentTitle = false;
-          }
-        }} />
-    {/if}
+    <Select
+      bind:selectedValue={selectedChart}
+      items={chartListItems}
+      inputAttributes={{ 'aria-label': 'Current Chart' }}
+      isClearable={false}
+      isCreatable={false}
+      showIndicator={true}
+      listAutoWidth={false}
+      listPlacement="bottom"
+      showChevron={true} />
     <Button
       iconOnly={true}
       outlined={true}
       id="edit-chart-title"
       label="Edit Current Chart Title"
-      onClick={() => {
-        editingCurrentTitle = !editingCurrentTitle;
-
-        setTimeout(() => {
-          if (document.getElementById('current-title')) {
-            document.getElementById('current-title').focus();
-          }
-        }, 1);
-      }}>
-      {#if editingCurrentTitle}
-        <CloseIcon />
-      {:else}
-        <EditIcon />
-      {/if}
+      disabled={readOnly}>
+      <EditIcon />
     </Button>
     <Button
       iconOnly={true}
       outlined={true}
       id="remove-current-chart"
       label="Remove Current Chart"
-      disabled={$currentChartList.length <= 1}
-      onClick={() => {
-        if ($currentChartList.length > 1) {
-          let idToRemove = $currentChartId;
-          $currentChartId = $currentChartList[0].id;
-          selectedChart = chartListItems.find((item) => item.value === $currentChartId);
-          $currentChartList = $currentChartList.filter((chart) => chart.id !== idToRemove);
-        }
-      }}>
+      disabled={readOnly}>
       <DeleteIcon />
     </Button>
   </div>
   <div class="right">
     <Button
+      disabled={false}
       label="Download"
       {iconOnly}
       id="download-chart"
@@ -350,14 +241,12 @@
       label="Reset"
       {iconOnly}
       outlined={true}
-      id="reset-chart"
-      onClick={() => {
-        dispatch('reset-chart', true);
-      }}>
+      id="reset-chart">
       <ResetIcon />
     </Button>
     <Button
-      label="Backup/Restore Chart"
+      disabled={false}
+      label="Backup Chart"
       iconOnly={true}
       outlined={true}
       id="backup-restore-chart"

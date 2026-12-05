@@ -1,4 +1,5 @@
 <script>
+  import { readOnly } from "../readOnly";
   import { currentChartStyle, screenWidth } from "../store";
   import AlbumCollageOptions from "./AlbumCollageOptions.svelte";
   import SpotifyChartOptions from "./SpotifyCharts/SpotifyChartOptions.svelte";
@@ -76,6 +77,7 @@
 
   <div class="chart-style-select">
     <Select
+      isDisabled={readOnly}
       bind:selectedValue={chartStyle}
       items={chartStyleSelectItems}
       isClearable={false}

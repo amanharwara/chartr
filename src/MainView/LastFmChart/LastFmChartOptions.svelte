@@ -1,4 +1,5 @@
 <script>
+  import { readOnly } from "../../readOnly";
   import ChartOption from "../../shared/ChartOption.svelte";
   import { currentChartList, currentChartId } from "../../store";
   import Select from "svelte-select";
@@ -9,17 +10,13 @@
     { value: "artists", label: "Artists" },
   ];
 
-  let chartType = chartTypeItems.find(
+  $: chartType = chartTypeItems.find(
     (item) =>
       item.value ===
       $currentChartList[
         $currentChartList.findIndex((chart) => chart.id === $currentChartId)
       ].lastFmOptions.type
   );
-
-  $: $currentChartList[
-    $currentChartList.findIndex((chart) => chart.id === $currentChartId)
-  ].lastFmOptions.type = chartType.value ? chartType.value : chartType;
 
   const timeRangeItems = [
     { value: "overall", label: "Overall" },
@@ -30,7 +27,7 @@
     { value: "12month", label: "Last 12 Months" },
   ];
 
-  let timeRange = timeRangeItems.find(
+  $: timeRange = timeRangeItems.find(
     (item) =>
       item.value ===
       $currentChartList[
@@ -38,9 +35,6 @@
       ].lastFmOptions.time_range
   );
 
-  $: $currentChartList[
-    $currentChartList.findIndex((chart) => chart.id === $currentChartId)
-  ].lastFmOptions.time_range = timeRange.value ? timeRange.value : timeRange;
 </script>
 
 <style>
@@ -53,6 +47,7 @@
 <div class="chart_type_select">
   <label for="chart_type">Type:</label>
   <Select
+    isDisabled={readOnly}
     bind:selectedValue={chartType}
     items={chartTypeItems}
     inputAttributes={{ id: 'chart_type' }}
@@ -66,6 +61,7 @@
 <div class="time_range_select">
   <label for="time_range">Time Range:</label>
   <Select
+    isDisabled={readOnly}
     bind:selectedValue={timeRange}
     items={timeRangeItems}
     inputAttributes={{ id: 'time_range' }}

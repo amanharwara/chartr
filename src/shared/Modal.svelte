@@ -55,6 +55,9 @@
     margin-bottom: 0.75rem;
   }
   .close-icon {
+    background: transparent;
+    border: 0;
+    padding: 0;
     font-size: 2.5rem;
     fill: #fff;
     cursor: pointer;
@@ -89,9 +92,9 @@
   <div class="content">
     <div class="modal-header">
       <div class="title">{title}</div>
-      <div class="close-icon" on:click={closeModal}>
+      <button type="button" class="close-icon" aria-label="Close" on:click={closeModal}>
         <CloseIcon />
-      </div>
+      </button>
     </div>
     <slot />
   </div>

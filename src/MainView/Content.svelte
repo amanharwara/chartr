@@ -5,7 +5,6 @@
   import SpotifyTop5Artists from "./SpotifyCharts/SpotifyTop5Artists.svelte";
   import SpotifyTopTracks from "./SpotifyCharts/SpotifyTopTracks.svelte";
   import TierList from "./TierList/TierList.svelte";
-  import AddAlbumModal from "./AddAlbumModal.svelte";
 
   let center_content = false;
 
@@ -48,30 +47,11 @@
     }
   }
 
-  .album-collage-hotkeys {
-    margin: 1vw 0;
-
-    span:last-child {
-      display: inline-block;
-      margin-top: 0.5vw;
-    }
-  }
-
-  .tier-list-message {
-    display: none;
-  }
-
   @media screen and (max-width: 539px) {
     .content {
       height: 100%;
       height: max-content;
       max-height: max-content;
-    }
-    .tier-list-message {
-      display: block;
-    }
-    .album-collage-hotkeys {
-      display: none;
     }
   }
 
@@ -85,34 +65,7 @@
 <main class="content" class:center_content>
   {#if $currentChartStyle === 'album_collage' || $currentChartStyle === 'lastfm_collage'}
     <AlbumCollage />
-    <div class="album-collage-hotkeys">
-      <span>Use <kbd>Shift</kbd>+<kbd>Click</kbd> on an empty tile to manually add album details.</span>
-      <span>Use
-        <kbd>↑</kbd>
-        /
-        <kbd>↓</kbd>
-        /
-        <kbd>←</kbd>
-        /
-        <kbd>→</kbd>
-        to select any item.</span>
-      <span>Use
-        <kbd>Ctrl</kbd>+
-        <kbd>↑</kbd>
-        /
-        <kbd>↓</kbd>
-        /
-        <kbd>←</kbd>
-        /
-        <kbd>→</kbd>
-        to move any selected item.</span>
-      <br />
-      <span>Use <kbd>Del</kbd> to delete any selected item.</span>
-    </div>
   {:else if $currentChartStyle === 'tier_list'}
-    <div class="tier-list-message" style="margin-bottom: 0.5rem">
-      You can click on any tier letter or empty space to add an album.
-    </div>
     <TierList />
   {:else if $currentChartStyle === 'spotify_top5_artists'}
     <SpotifyTop5Artists />
@@ -122,4 +75,3 @@
     <LastFmChart />
   {/if}
 </main>
-<AddAlbumModal />

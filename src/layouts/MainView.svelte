@@ -13,7 +13,6 @@
   } from "../store";
   import domtoimage from "dom-to-image-more";
   import { onMount } from "svelte";
-  import SupportModal from "../shared/SupportModal.svelte";
   import { saveAs } from "file-saver";
   import defaults from "../defaults";
   import BackupRestoreModal from "../MainView/BackupRestoreModal.svelte";
@@ -124,7 +123,7 @@
         }
       });
     } else {
-      localStorage.setItem("currentChartList", $currentChartList);
+      localStorage.setItem("currentChartList", JSON.stringify($currentChartList));
     }
   };
 
@@ -215,38 +214,6 @@
       .catch((err) => console.error(err));
   };
 
-  const resetChart = () => {
-    let currentIndex = $currentChartList.findIndex(
-      (chart) => chart.id === $currentChartId
-    );
-    switch ($currentChartStyle) {
-      case "album_collage":
-        $currentChartList[currentIndex].albumCollageList =
-          defaults.currentAlbumCollageList;
-        $currentChartList[currentIndex].albumCollageOptions =
-          defaults.albumCollageOptions;
-        break;
-      case "lastfm_collage":
-        $currentChartList[currentIndex].lastfmCollageList = [];
-        $currentChartList[currentIndex].lastfmCollageOptions =
-          defaults.lastfmCollageOptions;
-        break;
-      case "tier_list":
-        $currentChartList[currentIndex].tierList = defaults.currentTierList;
-        break;
-      case "lastfm_top5":
-        $currentChartList[currentIndex].lastFmOptions = defaults.lastFmOptions;
-        break;
-      default:
-        $currentChartList[currentIndex].spotifyOptions =
-          defaults.spotifyOptions;
-        break;
-    }
-  };
-
-  let supportModalVisible = false;
-
-  const toggleModal = () => (supportModalVisible = !supportModalVisible);
 </script>
 
 <style lang="scss">
@@ -260,14 +227,31 @@
 
     display: grid;
     grid-template-columns: 0.85fr 2fr 0.85fr;
-    grid-template-rows: 0.25fr 3.25fr;
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  .migration-banner {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    background: #f9d77e;
+    color: #151c24;
+    padding: 0.75rem 1rem;
+    text-align: center;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .migration-banner a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
   }
 
   .main-content {
     display: grid;
     grid-template-columns: 0.85fr 2fr 0.85fr;
     grid-column: 1 / 4;
-    grid-row: 2 / 3;
+    grid-row: 3 / 4;
     overflow: hidden;
   }
 
@@ -287,7 +271,7 @@
   @media screen and (min-width: 540px) and (max-width: 1024px) {
     .main-view {
       grid-template-columns: 1fr 1fr;
-      grid-template-rows: 0.25fr auto auto;
+      grid-template-rows: auto auto minmax(0, 1fr);
     }
   }
 </style>
@@ -303,17 +287,16 @@
   }} />
 
 <div class="main-view">
-  <Header
-    on:download-chart={downloadChart}
-    on:reset-chart={resetChart}
-    on:toggle-modal={toggleModal} />
+  <div class="migration-banner" role="note">
+    Chartr is now read-only. Please move to
+    <a href="https://topchart.amanharwara.com">topchart.amanharwara.com</a>
+    to create and edit charts. You can still switch charts, download images, and back up your charts here.
+  </div>
+  <Header on:download-chart={downloadChart} />
   <div class="main-content">
     <Content />
     <LeftSidebar />
     <RightSidebar />
   </div>
-  <SupportModal
-    on:close-modal={() => (supportModalVisible = false)}
-    visible={supportModalVisible} />
   <BackupRestoreModal />
 </div>

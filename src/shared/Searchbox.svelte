@@ -1,4 +1,5 @@
 <script>
+  import { readOnly } from "../readOnly";
   import { createEventDispatcher } from "svelte";
   import SearchIcon from "../icons/SearchIcon.svelte";
   let search_value;
@@ -50,8 +51,9 @@
 </style>
 
 <div class="search-box">
-  <input type="text" bind:value={search_value} on:keydown={searchOnEnter} />
+  <input type="text" disabled={readOnly} bind:value={search_value} on:keydown={searchOnEnter} />
   <button
+    disabled={readOnly}
     type="button"
     on:click={() => {
       dispatch('search', search_value);

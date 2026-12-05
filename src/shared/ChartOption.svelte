@@ -1,4 +1,5 @@
 <script>
+  import { readOnly } from "../readOnly";
   export let type;
   export let value;
   export let label;
@@ -41,7 +42,7 @@
   };
 </script>
 
-<div class="chart-option {type}-option" {style}>
+<fieldset class="chart-option {type}-option" {style} disabled={readOnly}>
   {#if type === "checkbox"}
     <input type="checkbox" id={labelFor} bind:checked={value} />
     <label for={labelFor}>{label}</label>
@@ -82,10 +83,14 @@
       {/if}
     {/if}
   {/if}
-</div>
+</fieldset>
 
 <style lang="scss">
   .chart-option {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     font-size: 1.1rem;
