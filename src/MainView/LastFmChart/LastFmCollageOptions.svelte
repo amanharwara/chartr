@@ -14,14 +14,12 @@
   label="Time Range:"
   labelFor="lastfm_time_range"
   bind:value={$currentChartList[currentIndex].lastfmCollageOptions.time_range}>
-  <svelte:fragment slot="select">
-    <option value="overall">Overall</option>
-    <option value="7day">Last 7 Days</option>
-    <option value="1month">Last 1 Month</option>
-    <option value="3month">Last 3 Months</option>
-    <option value="6month">Last 6 Months</option>
-    <option value="12month">Last 12 Months</option>
-  </svelte:fragment>
+  <option value="overall">Overall</option>
+  <option value="7day">Last 7 Days</option>
+  <option value="1month">Last 1 Month</option>
+  <option value="3month">Last 3 Months</option>
+  <option value="6month">Last 6 Months</option>
+  <option value="12month">Last 12 Months</option>
 </ChartOption>
 <ChartOption
   type="checkbox"

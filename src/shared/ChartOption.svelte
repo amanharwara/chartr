@@ -55,7 +55,7 @@
       </div>
     {:else if type === "select"}
       <select id={labelFor} default={value} bind:value>
-        <slot name="select" />
+        <slot />
       </select>
     {:else if type === "text-range"}
       <div class="control">
